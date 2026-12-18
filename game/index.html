@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Duel — Cards of the Ashen Court</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 C58 22 76 32 76 56 A26 26 0 1 1 24 56 C24 42 32 33 39 24 C40 33 45 38 50 39 C45 27 46 15 50 4 Z' fill='%23ff7a3c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<canvas id="embers" aria-hidden="true"></canvas>
+
+<div id="app">
+  <aside id="rail">
+    <div class="brand"><h1>EMBERFALL</h1><p>Duel of the Ashen Court</p></div>
+    <div id="roundLabel">Round 1</div>
+
+    <div class="portrait" id="foePortrait" data-face="foe" title="The Ashen Warden">
+      <span id="foeFace"></span>
+      <div class="who"><div class="name">Ashen Warden</div><div class="sub" id="foeDeck">Deck 19</div></div>
+      <div class="life" id="foeLife"></div>
+    </div>
+    <div id="intent"><b>Warden intent</b><span id="intentText">watching…</span></div>
+
+    <div id="log" aria-live="polite"></div>
+
+    <div class="portrait" id="youPortrait" data-face="you" title="You, the challenger">
+      <span id="youFace"></span>
+      <div class="who"><div class="name">You</div><div class="sub" id="youDeck">Deck 19</div></div>
+      <div class="life" id="youLife"></div>
+    </div>
+    <div id="energyRow">
+      <span class="label">Ember</span><span id="pips"></span>
+      <span id="energyNum">3/3</span>
+    </div>
+    <div class="btnrow">
+      <button id="endTurnBtn">End Turn ⏎</button>
+      <button id="kindleBtn" title="Burn one hand card for +1 ember, once per turn (K)">Kindle +1</button>
+    </div>
+    <div class="btnrow">
+      <button id="helpBtn" class="iconbtn" title="How to play (H)">?</button>
+      <button id="muteBtn" class="iconbtn" title="Sound on/off (M)">♪</button>
+      <button id="restartBtn" style="flex:1" title="New duel (R)">New duel</button>
+    </div>
+    <div class="controls-hint"><b>1–7</b> pick card · <b>Q W E</b> lane · <b>K</b> kindle · <b>Enter</b> end turn</div>
+  </aside>
+
+  <main id="table">
+    <div class="zone-label">The Warden's hand — face up, read its plan</div>
+    <section id="foeHand" aria-label="Opponent hand"></section>
+    <section id="board" aria-label="Battle lanes">
+      <div class="lane-row" id="boardFoe"></div>
+      <div class="lane-divider"><span>◆ Ember Lane ◆</span><span>◆ Tide Lane ◆</span><span>◆ Thorn Lane ◆</span></div>
+      <div class="lane-row" id="boardYou"></div>
+    </section>
+    <div id="message" role="status"></div>
+    <section id="hand" aria-label="Your hand"></section>
+  </main>
+</div>
+
+<div id="banner"></div>
+
+<div class="overlay" id="titleScreen">
+  <div class="panel">
+    <div class="kicker">Cards of the Ashen Court</div>
+    <h2>EMBERFALL DUEL</h2>
+    <p class="tagline">Three lanes, four suits, one Warden who shows you its hand.
+      Out-read it, kindle what you cannot play, and burn its 22 life to ash before yours runs out.</p>
+    <div class="title-fan" id="titleFan"></div>
+    <div>
+      <button class="bigbtn" id="playBtn">⚔ &nbsp;Begin the Duel</button>
+      <button class="ghostbtn" id="howBtn">How to play</button>
+    </div>
+    <div class="keys"><b>Click</b> a card, then a lane &nbsp;·&nbsp; <b>1–7</b> pick &nbsp;·&nbsp; <b>Q W E</b> lanes &nbsp;·&nbsp; <b>Enter</b> end turn &nbsp;·&nbsp; <b>K</b> kindle &nbsp;·&nbsp; <b>M</b> sound</div>
+  </div>
+</div>
+
+<div class="overlay" id="helpScreen">
+  <div class="panel">
+    <div class="kicker">How to play</div>
+    <h2 style="font-size:clamp(30px,6vh,44px)">RULES OF THE COURT</h2>
+    <div class="howgrid">
+      <div><b>Your turn.</b> Ember refills and grows each round (3 → 8). Click a card, then a glowing lane to play it. Spells ask for a target.</div>
+      <div><b>Combat.</b> End your turn and ready creatures strike across their lane — the foe opposite, or the duelist behind an empty lane. Defenders strike back.</div>
+      <div><b>Kindle.</b> Once a turn, burn a hand card for +1 ember. The card you cannot afford today buys the one you must play now.</div>
+      <div><b>Suit synergy.</b> Two creatures sharing a suit each gain +1 attack. Star is wild and counts for every suit.</div>
+      <div><b>Keywords.</b> Swift strikes the turn it lands · Drain heals you on face damage · Guard takes 1 less · Flow draws · Arrival blast hits across the lane.</div>
+      <div><b>Read the Warden.</b> Its hand is face-up and its intent is written on the left. Block its lane, bolt its threat, race when it is slow.</div>
+    </div>
+    <button class="bigbtn" id="helpCloseBtn">Back to the duel</button>
+    <div class="keys">First to bring the other to <b>0 life</b> wins. An empty deck draws fatigue damage.</div>
+  </div>
+</div>
+
+<div class="overlay" id="endScreen">
+  <div class="panel">
+    <div class="kicker" id="endKicker">The duel is decided</div>
+    <h2 id="endTitle">VICTORY</h2>
+    <p class="tagline" id="endText"></p>
+    <div class="statgrid" id="endStats"></div>
+    <div>
+      <button class="bigbtn" id="againBtn">⚔ &nbsp;Duel Again</button>
+    </div>
+    <div class="keys">Press <b>R</b> or <b>Enter</b> for a fresh duel</div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
